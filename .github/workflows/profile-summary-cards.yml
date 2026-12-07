@@ -12,11 +12,24 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
-      # The action commits the generated SVGs, so the repo must be checked out first
       - uses: actions/checkout@v4
 
+      # Generate the cards only; we commit them ourselves in the next step
       - uses: vn7n24fzkq/github-profile-summary-cards@release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           USERNAME: ${{ github.repository_owner }}
+          AUTO_PUSH: false
+
+      - name: Commit and push cards
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add profile-summary-card-output
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Update profile summary cards"
+            git push
+          fi
